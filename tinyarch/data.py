@@ -1,3 +1,4 @@
+
 """MNIST loaders. Images are 1x28x28 in [0,1], normalised to mean 0 / std 1."""
 import torch
 import torch.nn.functional as F
@@ -59,4 +60,22 @@ def random_shift(x, max_px=2):
     if max_px <= 0:
         return x
     # TODO-3 (random_shift): write your code here (see README).
-    raise NotImplementedError("TODO-3 (random_shift)")
+    bg = (0 - MEAN) / STD
+    n, c, h, w = x.shape
+
+    padded = F.pad(
+        x,
+        (max_px, max_px, max_px, max_px),
+        value=bg
+    )
+
+    offsets = torch.randint(
+        0, 2 * max_px + 1, (n, 2)
+    ).tolist()
+
+    out = torch.empty_like(x)
+
+    for i, (dy, dx) in enumerate(offsets):
+        out[i] = padded[i, :, dy:dy + h, dx:dx + w]
+
+    return out

@@ -1,3 +1,4 @@
+
 """A tiny Mamba (selective state-space) block in plain PyTorch.
 
 Follows Gu & Dao 2023 (arXiv:2312.00752), Algorithm 2 and Fig. 3, without the fused CUDA kernel:
@@ -17,7 +18,35 @@ import torch.nn.functional as F
 def selective_scan(x, delta, A, B, C, D):
     """x, delta: (batch, T, d). A: (d, N). B, C: (batch, T, N). D: (d,). Returns y: (batch, T, d)."""
     # TODO-M (selective scan): write your code here (see README).
-    raise NotImplementedError("TODO-M (selective scan)")
+    batch, T, d = x.shape
+    N = A.shape[1]
+
+    h = x.new_zeros(batch, d, N)
+    outputs = []
+
+    for t in range(T):
+        x_t = x[:, t, :]
+        delta_t = delta[:, t, :]
+        B_t = B[:, t, :]
+        C_t = C[:, t, :]
+
+        A_bar = torch.exp(
+            delta_t.unsqueeze(-1) * A.unsqueeze(0)
+        )
+
+        B_bar = (
+            delta_t.unsqueeze(-1) * B_t.unsqueeze(1)
+        )
+
+        h = A_bar * h + B_bar * x_t.unsqueeze(-1)
+
+        y_t = (
+            C_t.unsqueeze(1) * h
+        ).sum(dim=-1) + D * x_t
+
+        outputs.append(y_t)
+
+    return torch.stack(outputs, dim=1)
 
 
 class MambaBlock(nn.Module):

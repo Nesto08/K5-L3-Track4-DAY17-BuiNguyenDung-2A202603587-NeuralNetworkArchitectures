@@ -1,3 +1,4 @@
+
 """Bước 1 · Mạng nơ-ron "thô": chỉ có tensor, phép nhân ma trận và autograd.
 
 Không nn.Linear, không optimizer, không F.cross_entropy. Bạn viết ba hàm:
@@ -24,18 +25,30 @@ class RawMLP(nn.Module):
     def forward(self, x):
         """x: (B, 1, 28, 28) -> logits (B, 10)."""
         # TODO-1a (forward): write your code here (see README).
-        raise NotImplementedError("TODO-1a (forward)")
+        x = x.reshape(x.shape[0], 784)
+        h = x @ self.W1 + self.b1
+        h = torch.relu(h)
+        logits = h @ self.W2 + self.b2
+        return logits
 
 
 def cross_entropy(logits, y):
     """Trung bình của -log p(nhãn đúng), với p = softmax(logits).
     Gợi ý: log softmax = logits - logsumexp(logits) (ổn định số hơn là exp rồi chia)."""
     # TODO-1b (cross_entropy): write your code here (see README).
-    raise NotImplementedError("TODO-1b (cross_entropy)")
+    log_probs = logits - torch.logsumexp(
+        logits, dim=1, keepdim=True
+    )
+    indices = torch.arange(logits.shape[0], device=logits.device)
+    loss = -log_probs[indices, y].mean()
+    return loss
 
 
 @torch.no_grad()
 def sgd_step(params, lr):
     """Sau loss.backward(): mỗi tham số đi ngược gradient một bước lr, rồi xoá gradient."""
     # TODO-1c (sgd_step): write your code here (see README).
-    raise NotImplementedError("TODO-1c (sgd_step)")
+    for p in params:
+        if p.grad is not None:
+            p -= lr * p.grad
+            p.grad.zero_()

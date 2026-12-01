@@ -1,7 +1,8 @@
+
 """Bước 2 · Tự viết convolution, rồi ráp một CNN nhỏ.
 
 TODO-2: conv2d() bằng unfold + nhân ma trận. Đây chính là "weight sharing": CÙNG một kernel
-nhân với MỌI ô 3x3 của ảnh.
+nhân với MỖI ô 3x3 của ảnh.
 """
 import math
 import torch
@@ -19,7 +20,17 @@ def conv2d(x, w, b, padding=1):
       3. reshape về (B, C_out, H_out, W_out), với H_out = H + 2*padding - k + 1
     """
     # TODO-2 (conv2d): write your code here (see README).
-    raise NotImplementedError("TODO-2 (conv2d)")
+    B, C_in, H, W = x.shape
+    C_out, _, k, _ = w.shape
+
+    cols = F.unfold(x, k, padding=padding)
+
+    out = w.reshape(C_out, -1) @ cols + b[:, None]
+
+    H_out = H + 2 * padding - k + 1
+    W_out = W + 2 * padding - k + 1
+
+    return out.reshape(B, C_out, H_out, W_out)
 
 
 class MyConv2d(nn.Module):
