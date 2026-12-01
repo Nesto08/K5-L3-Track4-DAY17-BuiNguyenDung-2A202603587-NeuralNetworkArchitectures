@@ -1,5 +1,8 @@
 # Báo cáo Day 17 – Neural Network Architectures
 
+## Họ tên: Bùi Nguyên Dũng
+Mã học viên : 2A202603587
+
 ## 1. So sánh MLP và CNN
 
 | Model | Params | Val Acc (%) |
